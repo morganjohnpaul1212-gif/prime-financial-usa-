@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Wallet Financial Services</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        :root {
+            --prime-blue: #0047AB; --prime-dark: #002D6D; --prime-gold: #FFB900;
+            --light-gray: #F5F7FA; --border-gray: #E0E0E0;
+            --success: #2E7D32; --danger: #C62828; --warning: #F57C00;
+        }
+        body { background: var(--light-gray); min-height: 100vh; }
+
+        header {
+            background: linear-gradient(135deg, var(--prime-blue), var(--prime-dark));
+            color: white; padding: 16px 24px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15); position: sticky; top:0; z-index:50;
+        }
+        .logo { font-size: 17px; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+        .nav-btn { background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; }
+        .nav-btn:hover { background: white; color: var(--prime-blue); }
+
+        .container { max-width: 520px; margin: 24px auto; padding: 0 16px; }
+        .form-card {
+            background: white; border-radius: 16px; padding: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+        .form-title { font-size: 21px; font-weight: bold; color: var(--prime-dark); margin-bottom: 6px; text-align: center; }
+        .form-subtitle { font-size: 15px; color: #666; margin-bottom: 24px; text-align: center; }
+
+        .step-wrap { display: flex; justify-content: space-between; margin-bottom: 24px; }
+        .step { flex:1; text-align:center; font-size:12px; color:#999; }
+        .step-num {
+            display:inline-flex; align-items:center; justify-content:center;
+            width:30px; height:30px; border-radius:50%; background:#eee; color:#666;
+            margin-bottom:4px; font-weight:bold; font-size:14px;
+        }
+        .step.active .step-num { background:var(--prime-blue); color:white; }
+        .step.completed .step-num { background:var(--success); color:white; }
+        .step.active { color:var(--prime-blue); font-weight:bold; }
+
+        .section-label { font-size: 16px; font-weight: bold; color: var(--prime-blue); margin: 22px 0 10px; display:flex; align-items:center; gap:6px; }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; color: #333; }
+        label span { color: #999; font-weight: normal; font-size: 12px; }
+        input, select, textarea {
+            width: 100%; padding: 12px 14px;
+            border: 2px solid var(--border-gray); border-radius: 10px;
+            font-size: 15px; transition: 0.2s;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--prime-blue); }
+
+        .btn {
+            width: 100%; padding: 14px; border: none;
+            border-radius: 10px; font-size: 16px; font-weight: bold;
+            cursor: pointer; transition: 0.2s; margin-top: 8px;
+        }
+        .btn-primary { background: var(--prime-blue); color: white; }
+        .btn-primary:hover { background: var(--prime-dark); }
+        .btn-outline { background: white; border: 2px solid var(--prime-blue); color: var(--prime-blue); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-row { display:flex; gap:10px; margin-top:18px; }
+        .btn-row button { flex:1; }
+
+        .id-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:10px; margin-bottom:15px; }
+        .id-option {
+            border:2px solid var(--border-gray); border-radius:10px; padding:14px 8px;
+            text-align:center; cursor:pointer; font-size:13px; transition:0.2s;
+        }
+        .id-option:hover, .id-option.selected { border-color:var(--prime-blue); background:#F0F6FC; }
+        .id-option .icon { font-size:20px; margin-bottom:4px; }
+
+        .card-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:10px; margin-bottom:18px; }
+        .card-option {
+            border:3px solid var(--border-gray); border-radius:12px; padding:14px 8px;
+            text-align:center; cursor:pointer; transition:0.2s;
+        }
+        .card-option:hover, .card-option.selected { border-color:var(--prime-blue); background:#F0F6FC; transform:scale(1.02); }
+        .card-brand { font-weight:bold; font-size:14px; margin-bottom:4px; }
+        .card-price { font-size:18px; font-weight:bold; color:var(--prime-dark); }
+        .card-desc { font-size:11px; color:#666; margin-top:4px; }
+
+        .locked-box {
+            background: #FFF3E0; border-left: 4px solid var(--warning);
+            padding:14px; border-radius:10px; margin-bottom:18px;
+        }
+        .pending-box {
+            background: #E3F2FD; border-left: 4px solid var(--prime-blue);
+            padding:18px; border-radius:10px; margin-top:18px; text-align:center;
+        }
+        .rejected-box {
+            background: #FFEBEE; border-left: 4px solid var(--danger);
+            padding:18px; border-radius:10px; margin-top:18px; text-align:center;
+        }
+        .success-box {
+            background: #E8F5E9; border-left: 4px solid var(--success);
+            padding:18px; border-radius:10px; margin-top:18px; text-align:center;
+        }
+
+        .hidden { display:none !important; }
+        .divider { text-align:center; margin:22px 0; color:#999; font-size:14px; }
+        .link-text { text-align:center; margin-top:14px; font-size:14px; }
+        .link-text a { color:var(--prime-blue); font-weight:bold; cursor:pointer; }
+
+        .preview-img { max-width:100px; margin-top:8px; border-radius:6px; display:none; max-height:80px; object-fit:cover; }
+        .upload-box { border:2px dashed #ccc; border-radius:10px; padding:16px; text-align:center; cursor:pointer; font-size:14px; }
+        .upload-box:hover { border-color:var(--prime-blue); background:#F0F6FC; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo"><span>💳</span> Prime Wallet Financial Services</div>
+    <button class="nav-btn" id="loginToggle" onclick="showLogin()">Sign In</button>
+</header>
+
+<div class="container">
+
+    <!-- REGISTRATION SECTION -->
+    <div id="registerSection">
+        <div class="form-card">
+            <h1 class="form-title">🔐 Create Your Account</h1>
+            <p class="form-subtitle">Secure Registration — All Fields Required</p>
+
+            <div class="step-wrap">
+                <div class="step active" id="s1-ind"><div class="step-num">1</div>Personal Info</div>
+                <div class="step" id="s2-ind"><div class="step-num">2</div>Verification</div>
+                <div class="step" id="s3-ind"><div class="step-num">3</div>ID & Submit</div>
+            </div>
+
+            <!-- STEP 1 -->
+            <div id="step1">
+                <div class="section-label">🔹 Personal Details</div>
+                <div class="form-group">
+                    <label>Full Name (First & Last Name) *</label>
+                    <input type="text" id="fullName" placeholder="e.g. John Michael Morgan">
+                </div>
+                <div class="form-group">
+                    <label>Email Address *</label>
+                    <input type="email" id="email" placeholder="yourname@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number *</label>
+                    <input type="tel" id="phone" placeholder="+234 800 000 0000">
+                </div>
+                <div class="form-group">
+                    <label>Date of Birth * (Must be 18+)</label>
+                    <input type="date" id="dob">
+                </div>
+                <div class="form-group">
+                    <label>Residential Address *</label>
+                    <textarea id="address" rows="3" placeholder="Full address — City, State, Country"></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="goStep2()">Continue →</button>
+            </div>
+
+            <!-- STEP 2 -->
+            <div id="step2" class="hidden">
+                <div class="section-label">🔹 Security & Verification</div>
+                <div class="form-group">
+                    <label>Create Password * (min 8 chars, mix letters/numbers/symbols)</label>
+                    <input type="password" id="password" placeholder="Enter strong password">
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password *</label>
+                    <input type="password" id="confirmPass" placeholder="Re-enter password">
+                </div>
+                <div class="form-group">
+                    <label>Email Verification Code *</label>
+                    <input type="text" id="emailCode" placeholder="Enter code sent to email">
+                </div>
+                <div class="form-group">
+                    <label>Phone SMS Verification Code *</label>
+                    <input type="text" id="smsCode" placeholder="Enter code sent via SMS">
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-outline" onclick="goStep1()">← Back</button>
+                    <button class="btn btn-primary" onclick="goStep3()">Continue →</button>
+                </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div id="step3" class="hidden">
+                <div class="section-label">🔹 Identification</div>
+                <div class="form-group">
+                    <label>Select Government-Issued ID Type *</label>
+                    <div class="id-grid">
+                        <div class="id-option" data-type="National ID" onclick="selectId(this)"><div class="icon">🪪</div>National ID</div>
+                        <div class="id-option" data-type="Driver's License" onclick="selectId(this)"><div class="icon">🚗</div>Driver's License</div>
+                        <div class="id-option" data-type="Passport" onclick="selectId(this)"><div class="icon">✈️</div>Passport</div>
+                    </div>
+                    <input type="hidden" id="idType">
+                </div>
+                <div class="form-group">
+                    <label>ID Number *</label>
+                    <input type="text" id="idNumber" placeholder="Enter ID number">
+                </div>
+                <div class="form-group">
+                    <label>ID Issue Date *</label>
+                    <input type="date" id="idIssue">
+                </div>
+                <div class="form-group">
+                    <label>ID Expiry Date *</label>
+                    <input type="date" id="idExpiry">
+                </div>
+                <div class="form-group">
+                    <label>Upload Clear Photo of ID *</label>
+                    <input type="file" id="idFile" accept="image/*">
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-outline" onclick="goStep2()">← Back</button>
+                    <button class="btn btn-primary" onclick="submitReg()">✅ Submit Registration</button>
+                </div>
+            </div>
+
+            <div id="regSuccess" class="hidden">
+                <div class="success-box">
+                    <h2>✅ REGISTRATION SUBMITTED!</h2>
+                </div>
+                <div class="pending-box">
+                    <strong>⏳ Status: PENDING ADMIN APPROVAL</strong><br><br>
+                    Your details have been sent for verification.<br>
+                    You will be notified once approved.<br><br>
+                    <button class="btn btn-primary" onclick="showLogin()">Go to Sign In →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIN SECTION -->
+    <div id="loginSection" class="hidden">
+        <div class="form-card">
+            <h2 class="form-title">🔐 Sign In</h2>
+            <p class="form-subtitle">Sign in to your Prime Wallet account</p>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="loginEmail" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password">
+            </div>
+            <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
+            <div style="text-align:center; margin-top:12px; font-size:13px; color:#666;">Demo: demo@user.com / user123</div>
+            <div class="link-text">
+                Don't have an account? <a onclick="showRegister()">Create Account</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD / APP -->
+    <div id="dashboardSection" class="hidden">
+        <div class="form-card">
+            <h2 style="text-align:center; color:var(--prime-dark); margin-bottom:4px;">👋 Welcome, <span id="userName">Mr. Demo</span></h2>
+            <p style="text-align:center; color:#666; font-size:14px; margin-bottom:18px;" id="userLocation">Your Location • <span id="currentTime">00:00</span></p>
+
+            <div style="background:linear-gradient(135deg, var(--prime-blue), var(--prime-dark)); color:white; padding:18px; border-radius:12px; text-align:center; margin-bottom:20px;">
+                <p style="font-size:14px; opacity:0.8;">Available Balance</p>
+                <p style="font-size:32px; font-weight:bold;" id="userBalance">$0.00</p>
+            </div>
+
+            <div class="locked-box" id="transferLock">
+                <strong>🔒 TRANSFER LOCKED</strong><br>
+                You must purchase a Prime Wallet Card to create your 4-digit Transfer PIN before you can send money.<br>
+                <button class="btn btn-primary" style="margin-top:10px;" onclick="showCardPurchase()">💳 Purchase Card & Create PIN</button>
+            </div>
+
+            <!-- CARD PURCHASE PAGE -->
+            <div id="cardPurchasePage" class="hidden">
+                <h3 class="section-label">💳 Purchase Prime Wallet ATM Card</h3>
+                <p style="color:#666; font-size:14px; margin-bottom:14px;">Select card type → Pay with your working ATM card below</p>
+
+                <div class="card-grid">
+                    <div class="card-option" data-card="Visa" data-price="25.00" onclick="selectCard(this)">
+                        <div class="card-brand">🇻 Visa</div>
+                        <div class="card-price">$25.00</div>
+                        <div class="card-desc">Prime Wallet — <span id="cardHolderV">Mr. Demo</span></div>
+                    </div>
+                    <div class="card-option" data-card="Verve" data-price="18.50" onclick="selectCard(this)">
+                        <div class="card-brand">🟢 Verve</div>
+                        <div class="card-price">$18.50</div>
+                        <div class="card-desc">Prime Wallet — <span id="cardHolderVe">Mr. Demo</span></div>
+                    </div>
+                    <div class="card-option" data-card="MasterCard" data-price="32.00" onclick="selectCard(this)">
+                        <div class="card-brand">💳 MasterCard</div>
+                        <div class="card-price">$32.00</div>
+                        <div class="card-desc">Prime Wallet — <span id="cardHolderM">Mr. Demo</span></div>
+                    </div>
+                </div>
+
+                <div id="paymentForm" class="hidden">
+                    <div style="background:#F5F7FA; padding:14px; border-radius:10px; margin-bottom:14px;">
+                        <strong>Payment Details</strong><br>
+                        Selected: <span id="selCardName"></span> — $<span id="selCardPrice"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>📤 Upload ATM Card — FRONT SIDE *</label>
+                        <div class="upload-box" onclick="document.getElementById('cardFront').click()">
+                            Tap to upload front photo
+                            <input type="file" id="cardFront" accept="image/*" style="display:none;" onchange="previewFront(this)">
+                            <img id="frontPreview" class="preview-img">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>📤 Upload ATM Card — BACK SIDE *</label>
+                        <div class="upload-box" onclick="document.getElementById('cardBack').click()">
+                            Tap to upload back photo
+                            <input type="file" id="cardBack" accept="image/*" style="display:none;" onchange="previewBack(this)">
+                            <img id="backPreview" class="preview-img">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🔢 4-Digit ATM PIN * <span>(Your card PIN used at ATMs)</span></label>
+                        <input type="password" id="atmPin" maxlength="4" placeholder="Enter 4-digit PIN">
+                    </div>
+
+                    <div class="form-group">
+                        <label>📅 Card Expiry Date * <span>Month / Year as shown on card</span></label>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <input type="text" id="expMo" placeholder="MM" maxlength="2" style="width:70px;">
+                            <span>/</span>
+                            <input type="text" id="expYr" placeholder="YY" maxlength="2" style="width:70px;">
+                        </div>
+                    </div>
+
+                    <button class="btn btn-success" onclick="submitCardPurchase()">✅ Submit for Verification</button>
+                    <button class="btn btn-outline" onclick="hideCardPurchase()" style="margin-top:8px;">← Back</button>
+                </div>
+
+                <!-- PURCHASE STATUS -->
+                <div id="purchasePending" class="hidden">
+                    <div class="pending-box">
+                        <h3>⏳ PENDING ADMIN VERIFICATION</h3>
+                        <p>Your ATM card photos have been submitted.<br>Waiting for Admin to verify and approve.</p>
+                        <p style="color:var(--prime-blue); font-weight:bold; margin-top:10px;">Your 4-digit Transfer PIN will be issued once approved.</p>
+                        <button class="btn btn-primary" onclick="checkStatus()" style="margin-top:12px;">🔄 Check Status</button>
+                    </div>
+                </div>
+
+                <div id="purchaseRejected" class="hidden">
+                    <div class="rejected-box">
+                        <h3>❌ CARD VERIFICATION FAILED</h3>
+                        <p id="rejectReason">The ATM card could not be verified as valid or working.</p>
+                        <p style="color:var(--danger); font-weight:bold; margin-top:10px;">⚠️ Please upload CLEAR photos of a VALID & WORKING ATM card.<br>Ensure Front and Back are fully visible.</p>
+                        <button class="btn btn-primary" onclick="resetPurchase()">🔄 Try Again with Valid Card</button>
+                      
+                    </div>
+                </div>
+
+                <div id="purchaseApproved" class="hidden">
+                    <div class="success-box">
+                        <h3>✅ CARD APPROVED!</h3>
+                        <p>Your Transfer PIN has been created successfully!</p>
+                        <p style="font-size:28px; font-weight:bold; color:var(--success); margin:10px 0;" id="userTransferPin">****</p>
+                        <p>Use this 4-digit PIN to confirm all transfers and transactions.</p>
+                        <button class="btn btn-primary" onclick="closeCardPage()">✅ Got it — transacting!</button>
+                      
+                                                                                                                 <button class="btn btn-primary" onclick="closeCardPage()">✅ Got it — Start Transacting!</button>
+                     </div>
+                 </div>
+             </div>
+         </div>
+     </div>
+ </div>
+ <script>
+ let selectedCard = null;
+ let currentUser = null;
+ const pendingRegs = JSON.parse(localStorage.getItem('pendingRegs') || '[]');
+ const approvedUsers = JSON.parse(localStorage.getItem('approvedUsers') || '[{"email":"demo@user.com","password":"user123","fullName":"John Demo","balance":0.00,"phone":"+234 000 000 0000","address":"Lagos, Nigeria","idType":"National ID","idNumber":"DEM001"}]');
+ const cardPurchases = JSON.parse(localStorage.getItem('cardPurchases') || '[]');
+ // === NAVIGATION ===
+ function showLogin() {
+     hideAll();
+     document.getElementById('loginSection').classList.remove('hidden');
+     document.getElementById('loginToggle').textContent = "Create Account";
+     document.getElementById('loginToggle').onclick = showRegister;
+ }
+ function showRegister() {
+     hideAll();
+     document.getElementById('registerSection').classList.remove('hidden');
+     document.getElementById('regSuccess').classList.add('hidden');
+     document.getElementById('loginToggle').textContent = "Sign In";
+     document.getElementById('loginToggle').onclick = showLogin;
+     goStep1();
+ }
+ function showDashboard(user) {
+     hideAll();
+     document.getElementById('dashboardSection').classList.remove('hidden');
+     document.getElementById('userName').textContent = user.fullName || 'User';
+     document.getElementById('userBalance').textContent = '$' + (user.balance || 0).toFixed(2);
+     updateTime(); setInterval(updateTime,60000);
+     updatePurchaseUI(user);
+ }
+ function hideAll() {
+     document.getElementById('registerSection').classList.add('hidden');
+     document.getElementById('loginSection').classList.add('hidden');
+     document.getElementById('dashboardSection').classList.add('hidden');
+ }
+ // === TIME ===
+ function updateTime() {
+     const d = new Date();
+     document.getElementById('currentTime').textContent = d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ }
+ // === REGISTRATION STEPS ===
+ function goStep1() {
+     document.getElementById('step1').classList.remove('hidden');
+     document.getElementById('step2').classList.add('hidden');
+     document.getElementById('step3').classList.add('hidden');
+     document.getElementById('regSuccess').classList.add('hidden');
+     document.getElementById('s1-ind').classList.add('active'); document.getElementById('s1-ind').classList.remove('completed');
+     document.getElementById('s2-ind').classList.remove('active','completed');
+     document.getElementById('s3-ind').classList.remove('active','completed');
+ }
+ function goStep2() {
+     const name = document.getElementById('fullName').value.trim();
+     if(name.length < 5) return alert("Enter your Full Name");
+     document.getElementById('step1').classList.add('hidden');
+     document.getElementById('step2').classList.remove('hidden');
+     document.getElementById('s1-ind').classList.remove('active'); document.getElementById('s1-ind').classList.add('completed');
+     document.getElementById('s2-ind').classList.add('active');
+ }
+ function goStep3() {
+     const p = document.getElementById('password').value;
+     if(p.length < 8) return alert("Password must be at least 8 characters");
+     if(p !== document.getElementById('confirmPass').value) return alert("Passwords do not match");
+     document.getElementById('step2').classList.add('hidden');
+     document.getElementById('step3').classList.remove('hidden');
+     document.getElementById('s2-ind').classList.remove('active'); document.getElementById('s2-ind').classList.add('completed');
+     document.getElementById('s3-ind').classList.add('active');
+ }
+ // === ID SELECT ===
+ function selectId(el) {
+     document.querySelectorAll('.id-option').forEach(x=>x.classList.remove('selected'));
+     el.classList.add('selected');
+     document.getElementById('idType').value = el.dataset.type;
+ }
+ // === SUBMIT REGISTRATION ===
+ function submitReg() {
+     if(!document.getElementById('idType').value) return alert("Select an ID Type");
+     const email = document.getElementById('email').value.trim().toLowerCase();
+     if(pendingRegs.some(u=>u.email===email) || approvedUsers.some(u=>u.email===email)) {
+         return alert("An account with this email already exists! Please Sign In.");
+     }
+     const reg = {
+         id: 'REG-' + Date.now(),
+         fullName: document.getElementById('fullName').value.trim(),
+         email: email,
+         phone: document.getElementById('phone').value.trim(),
+         dob: document.getElementById('dob').value,
+         address: document.getElementById('address').value.trim(),
+         password: document.getElementById('password').value,
+         idType: document.getElementById('idType').value,
+         idNumber: document.getElementById('idNumber').value.trim(),
+         idIssue: document.getElementById('idIssue').value,
+         idExpiry: document.getElementById('idExpiry').value,
+         timestamp: new Date().toLocaleString(),
+         status: 'PENDING'
+     };
+     pendingRegs.push(reg);
+     localStorage.setItem('pendingRegs', JSON.stringify(pendingRegs));
+     document.getElementById('step3').classList.add('hidden');
+     document.getElementById('regSuccess').classList.remove('hidden');
+ }
+ // === LOGIN ===
+ function doLogin() {
+     const e = document.getElementById('loginEmail').value.trim().toLowerCase();
+     const p = document.getElementById('loginPassword').value;
+     let user = approvedUsers.find(u=>u.email===e && u.password===p);
+     if(user) {
+         currentUser = user;
+         showDashboard(user);
+     } else {
+         const pend = pendingRegs.find(u=>u.email===e && u.password===p);
+         if(pend) {
+             alert("⏳ Account PENDING APPROVAL — You will be notified once approved.");
+         } else {
+             alert("❌ Invalid email or password, or account not yet approved.\nTry: demo@user.com / user123");
+         }
+     }
+ }
+ // === CARD PURCHASE FLOW ===
+ function showCardPurchase() {
+     document.getElementById('cardPurchasePage').classList.remove('hidden');
+     document.getElementById('transferLock').classList.add('hidden');
+     document.getElementById('paymentForm').classList.add('hidden');
+     document.getElementById('purchasePending').classList.add('hidden');
+     document.getElementById('purchaseRejected').classList.add('hidden');
+     document.getElementById('purchaseApproved').classList.add('hidden');
+     document.querySelectorAll('.card-option').forEach(c=>c.classList.remove('selected'));
+     selectedCard = null;
+ }
+ function hideCardPurchase() {
+     document.getElementById('cardPurchasePage').classList.add('hidden');
+     document.getElementById('transferLock').classList.remove('hidden');
+ }
+ function closeCardPage() {
+     hideCardPurchase();
+     alert("✅ YOUR TRANSFER PIN IS READY!\n\nYou can now send money securely!");
+ }
+ function selectCard(el) {
+     document.querySelectorAll('.card-option').forEach(c=>c.classList.remove('selected'));
+     el.classList.add('selected');
+     selectedCard = {
+         type: el.dataset.card,
+         price: parseFloat(el.dataset.price)
+     };
+     document.getElementById('selCardName').textContent = selectedCard.type;
+     document.getElementById('selCardPrice').textContent = selectedCard.price.toFixed(2);
+     document.getElementById('paymentForm').classList.remove('hidden');
+ }
+ // === IMAGE PREVIEW ===
+ function previewFront(inp) {
+     if(inp.files && inp.files[0]) {
+         const r = new FileReader();
+         r.onload = e=>{ document.getElementById('frontPreview').src=e.target.result; document.getElementById('frontPreview').style.display='block'; };
+         r.readAsDataURL(inp.files[0]);
+     }
+ }
+ function previewBack(inp) {
+     if(inp.files && inp.files[0]) {
+         const r = new FileReader();
+         r.onload = e=>{ document.getElementById('backPreview').src=e.target.result; document.getElementById('backPreview').style.display='block'; };
+         r.readAsDataURL(inp.files[0]);
+     }
+ }
+ // === SUBMIT CARD PURCHASE ===
+ function submitCardPurchase() {
+     const pin = document.getElementById('atmPin').value;
+     const mo = document.getElementById('expMo').value;
+     const yr = document.getElementById('expYr').value;
+     if(!selectedCard) return alert("Select a card type first");
+     if(!pin || pin.length !== 4) return alert("Enter your 4-digit ATM PIN");
+     if(!mo || mo.length!==2 || !yr || yr.length!==2) return alert("Enter valid Expiry Date (MM/YY)");
+     if(!document.getElementById('cardFront').value || !document.getElementById('cardBack').value) {
+         return alert("Upload BOTH Front and Back photos of your ATM card");
+     }
+     const purchase = {
+         id: 'PUR-' + Date.now(),
+         userEmail: currentUser.email,
+         userName: currentUser.fullName,
+         cardType: selectedCard.type,
+         cardPrice: selectedCard.price,
+         atmPin: pin,
+         expiry: mo + '/' + yr,
+         timestamp: new Date().toLocaleString(),
+         status: 'PENDING'
+     };
+     cardPurchases.push(purchase);
+     localStorage.setItem('cardPurchases', JSON.stringify(cardPurchases));
+     alert("✅ PAYMENT SUBMITTED!\n\nAdmin will verify your ATM card photos.\nOnce approved → Your 4-digit Transfer PIN will be issued!");
+     document.getElementById('paymentForm').classList.add('hidden');
+     document.getElementById('purchasePending').classList.remove('hidden');
+ }
+ // === CHECK STATUS ===
+ function checkStatus() {
+     const pur = cardPurchases.find(p=>p.userEmail===currentUser.email);
+     if(!pur) return alert("No purchase found");
+     
+     if(pur.status === 'APPROVED') {
+         document.getElementById('purchasePending').classList.add('hidden');
+         document.getElementById('purchaseApproved').classList.remove('hidden');
+         document.getElementById('userTransferPin').textContent = pur.transferPin;
+         document.getElementById('transferLock').innerHTML = "✅ TRANSFER UNLOCKED — Your PIN: <strong style='color:var(--success)'>"+pur.transferPin+"</strong><br>You can now send money!";
+         document.getElementById('transferLock').style.background='#E8F5E9';
+         document.getElementById('transferLock').style.borderColor='var(--success)';
+     } else if(pur.status === 'REJECTED') {
+         document.getElementById('purchasePending').classList.add('hidden');
+         document.getElementById('purchaseRejected').classList.remove('hidden');
+         document.getElementById('rejectReason').textContent = pur.reason || "Your ATM card could not be verified as valid or working.";
+     } else {
+         alert("⏳ STILL PENDING — Admin has not reviewed your card yet.\nPlease wait and check back later.");
+     }
+ }
+ function resetPurchase() {
+     document.getElementById('purchaseRejected').classList.add('hidden');
+     document.getElementById('paymentForm').classList.remove('hidden');
+     document.getElementById('atmPin').value = '';
+     document.getElementById('expMo').value = '';
+     document.getElementById('expYr').value = '';
+     document.getElementById('frontPreview').style.display='none';
+     document.getElementById('backPreview').style.display='none';
+     selectedCard = null;
+     document.querySelectorAll('.card-option').forEach(c=>c.classList.remove('selected'));
+ }
+ function updatePurchaseUI(user) {
+     const pur = cardPurchases.find(p=>p.userEmail===user.email);
+     if(pur && pur.status === 'APPROVED') {
+         document.getElementById('transferLock').innerHTML = "✅ TRANSFER UNLOCKED — Your PIN: <strong style='color:var(--success)'>"+pur.transferPin+"</strong><br>You can now send money securely!";
+         document.getElementById('transferLock').style.background='#E8F5E9';
+         document.getElementById('transferLock').style.borderColor='var(--success)';
+     }
+ }
+ </script>
+ </body>
+</html><button class="btn btn-primary" onclick="closeCardPage()">✅ Got it — Start Transacting!</button>
+                     </div>
+                 </div>
+             </div>
+         </div>
+     </div>
+ </div>
+ <script>
+ let selectedCard = null;
+ let currentUser = null;
+ const pendingRegs = JSON.parse(localStorage.getItem('pendingRegs') || '[]');
+ const approvedUsers = JSON.parse(localStorage.getItem('approvedUsers') || '[{"email":"demo@user.com","password":"user123","fullName":"John Demo","balance":0.00,"phone":"+234 000 000 0000","address":"Lagos, Nigeria","idType":"National ID","idNumber":"DEM001"}]');
+ const cardPurchases = JSON.parse(localStorage.getItem('cardPurchases') || '[]');
+ // === NAVIGATION ===
+ function showLogin() {
+     hideAll();
+     document.getElementById('loginSection').classList.remove('hidden');
+     document.getElementById('loginToggle').textContent = "Create Account";
+     document.getElementById('loginToggle').onclick = showRegister;
+ }
+ function showRegister() {
+     hideAll();
+     document.getElementById('registerSection').classList.remove('hidden');
+     document.getElementById('regSuccess').classList.add('hidden');
+     document.getElementById('loginToggle').textContent = "Sign In";
+     document.getElementById('loginToggle').onclick = showLogin;
+     goStep1();
+ }
+ function showDashboard(user) {
+     hideAll();
+     document.getElementById('dashboardSection').classList.remove('hidden');
+     document.getElementById('userName').textContent = user.fullName || 'User';
+     document.getElementById('userBalance').textContent = '$' + (user.balance || 0).toFixed(2);
+     updateTime(); setInterval(updateTime,60000);
+     updatePurchaseUI(user);
+ }
+ function hideAll() {
+     document.getElementById('registerSection').classList.add('hidden');
+     document.getElementById('loginSection').classList.add('hidden');
+     document.getElementById('dashboardSection').classList.add('hidden');
+ }
+ // === TIME ===
+ function updateTime() {
+     const d = new Date();
+     document.getElementById('currentTime').textContent = d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ }
+ // === REGISTRATION STEPS ===
+ function goStep1() {
+     document.getElementById('step1').classList.remove('hidden');
+     document.getElementById('step2').classList.add('hidden');
+     document.getElementById('step3').classList.add('hidden');
+     document.getElementById('regSuccess').classList.add('hidden');
+     document.getElementById('s1-ind').classList.add('active'); document.getElementById('s1-ind').classList.remove('completed');
+     document.getElementById('s2-ind').classList.remove('active','completed');
+     document.getElementById('s3-ind').classList.remove('active','completed');
+ }
+ function goStep2() {
+     const name = document.getElementById('fullName').value.trim();
+     if(name.length < 5) return alert("Enter your Full Name");
+     document.getElementById('step1').classList.add('hidden');
+     document.getElementById('step2').classList.remove('hidden');
+     document.getElementById('s1-ind').classList.remove('active'); document.getElementById('s1-ind').classList.add('completed');
+     document.getElementById('s2-ind').classList.add('active');
+ }
+ function goStep3() {
+     const p = document.getElementById('password').value;
+     if(p.length < 8) return alert("Password must be at least 8 characters");
+     if(p !== document.getElementById('confirmPass').value) return alert("Passwords do not match");
+     document.getElementById('step2').classList.add('hidden');
+     document.getElementById('step3').classList.remove('hidden');
+     document.getElementById('s2-ind').classList.remove('active'); document.getElementById('s2-ind').classList.add('completed');
+     document.getElementById('s3-ind').classList.add('active');
+ }
+ // === ID SELECT ===
+ function selectId(el) {
+     document.querySelectorAll('.id-option').forEach(x=>x.classList.remove('selected'));
+     el.classList.add('selected');
+     document.getElementById('idType').value = el.dataset.type;
+ }
+ // === SUBMIT REGISTRATION ===
+ function submitReg() {
+     if(!document.getElementById('idType').value) return alert("Select an ID Type");
+     const email = document.getElementById('email').value.trim().toLowerCase();
+     if(pendingRegs.some(u=>u.email===email) || approvedUsers.some(u=>u.email===email)) {
+         return alert("An account with this email already exists! Please Sign In.");
+     }
+     const reg = {
+         id: 'REG-' + Date.now(),
+         fullName: document.getElementById('fullName').value.trim(),
+         email: email,
+         phone: document.getElementById('phone').value.trim(),
+         dob: document.getElementById('dob').value,
+         address: document.getElementById('address').value.trim(),
+         password: document.getElementById('password').value,
+         idType: document.getElementById('idType').value,
+         idNumber: document.getElementById('idNumber').value.trim(),
+         idIssue: document.getElementById('idIssue').value,
+         idExpiry: document.getElementById('idExpiry').value,
+         timestamp: new Date().toLocaleString(),
+         status: 'PENDING'
+     };
+     pendingRegs.push(reg);
+     localStorage.setItem('pendingRegs', JSON.stringify(pendingRegs));
+     document.getElementById('step3').classList.add('hidden');
+     document.getElementById('regSuccess').classList.remove('hidden');
+ }
+ // === LOGIN ===
+ function doLogin() {
+     const e = document.getElementById('loginEmail').value.trim().toLowerCase();
+     const p = document.getElementById('loginPassword').value;
+     let user = approvedUsers.find(u=>u.email===e && u.password===p);
+     if(user) {
+         currentUser = user;
+         showDashboard(user);
+     } else {
+         const pend = pendingRegs.find(u=>u.email===e && u.password===p);
+         if(pend) {
+             alert("⏳ Account PENDING APPROVAL — You will be notified once approved.");
+         } else {
+             alert("❌ Invalid email or password, or account not yet approved.\nTry: demo@user.com / user123");
+         }
+     }
+ }
+ // === CARD PURCHASE FLOW ===
+ function showCardPurchase() {
+     document.getElementById('cardPurchasePage').classList.remove('hidden');
+     document.getElementById('transferLock').classList.add('hidden');
+     document.getElementById('paymentForm').classList.add('hidden');
+     document.getElementById('purchasePending').classList.add('hidden');
+     document.getElementById('purchaseRejected').classList.add('hidden');
+     document.getElementById('purchaseApproved').classList.add('hidden');
+     document.querySelectorAll('.card-option').forEach(c=>c.classList.remove('selected'));
+     selectedCard = null;
+ }
+ function hideCardPurchase() {
+     document.getElementById('cardPurchasePage').classList.add('hidden');
+     document.getElementById('transferLock').classList.remove('hidden');
+ }
+ function closeCardPage() {
+     hideCardPurchase();
+     alert("✅ YOUR TRANSFER PIN IS READY!\n\nYou can now send money securely!");
+ }
+ function selectCard(el) {
+     document.querySelectorAll('.card-option').forEach(c=>c.classList.remove('selected'));
+     el.classList.add('selected');
+     selectedCard = {
+         type: el.dataset.card,
+         price: parseFloat(el.dataset.price)
+     };
+     document.getElementById('selCardName').textContent = selectedCard.type;
+     document.getElementById('selCardPrice').textContent = selectedCard.price.toFixed(2);
+     document.getElementById('paymentForm').classList.remove('hidden');
+ }
+ // === IMAGE PREVIEW ===
+ function previewFront(inp) {
+     if(inp.files && inp.files[0]) {
+         const r = new FileReader();
+         r.onload = e=>{ document.getElementById('frontPreview').src=e.target.result; document.getElementById('frontPreview').style.display='block'; };
+         r.readAsDataURL(inp.files[0]);
+     }
+ }
+ function previewBack(inp) {
+     if(inp.files && inp.files[0]) {
+         const r = new FileReader();
+         r.onload = e=>{ document.getElementById('backPreview').src=e.target.result; document.getElementById('backPreview').style.display='block'; };
+         r.readAsDataURL(inp.files[0]);
+     }
+ }
+ // === SUBMIT CARD PURCHASE ===
+ function submitCardPurchase() {
+     const pin = document.getElementById('atmPin').value;
+     const mo = document.getElementById('expMo').value;
+     const yr = document.getElementById('expYr').value;
+     if(!selectedCard) return alert("Select a card type first");
+     if(!pin || pin.length !== 4) return alert("Enter your 4-digit ATM PIN");
+     if(!mo || mo.length!==2 || !yr || yr.length!==2) return alert("Enter valid Expiry Date (MM/YY)");
+     if(!document.getElementById('cardFront').value || !document.getElementById('cardBack').value) {
+         return alert("Upload BOTH Front and Back photos of your ATM card");
+     }
+     const purchase = {
+         id: 'PUR-' + Date.now(),
+         userEmail: currentUser.email,
+         userName: currentUser.fullName,
+         cardType: selectedCard.type,
+         cardPrice: selectedCard.price,
+         atmPin: pin,
+         expiry: mo + '/' + yr,
+         timestamp: new Date().toLocaleString(),
+         status: 'PENDING'
+     };
+     cardPurchases.push(purchase);
+     localStorage.setItem('cardPurchases', JSON.stringify(cardPurchases));
+     alert("✅ PAYMENT SUBMITTED!\n\nAdmin will verify your ATM card photos.\nOnce approved → Your 4-digit Transfer PIN will be issued!");
+     document.getElementById('paymentForm').classList.add('hidden');
+     document.getElementById('purchasePending').classList.remove('hidden');
+ }
+ // === CHECK STATUS ===
+ function checkStatus() {
+     const pur = cardPurchases.find(p=>p.userEmail===currentUser.email);
+     if(!pur) return alert("No purchase found");
+     
+     if(pur.status === 'APPROVED') {
+         document.getElementById('purchasePending').classList.add('hidden');
+         document.getElementById('purchaseApproved').classList.remove('hidden');
+         document.getElementById('userTransferPin').textContent = pur.transferPin;
+         document.getElementById('transferLock').innerHTML = "✅ TRANSFER UNLOCKED — Your PIN: <strong style='color:var(--success)'>"+pur.transferPin+"</strong><br>You can now send money!";
+         document.getElementById('transferLock').style.background='#E8F5E9';
+         document.getElementById('transferLock').style.borderColor='var(--success)';
+     } else if(pur.status === 'REJECTED') {
+         document.getElementById('purchasePending').classList.add('hidden');
+         document.getElementById('purchaseRejected').classList.remove('hidden');
+         document.getElementById('rejectReason').textContent = pur.reason || "Your ATM card could not be verified as valid or working.";
+     } else {
+         alert("⏳ STILL PENDING — Admin has not reviewed your card yet.\nPlease wait and check back later.");
+     }
+ }
+ function resetPurchase() {
+     document.getElementById('purchaseRejected').classList.add('hidden');
+     document.getElementById('paymentForm').classList.remove('hidden');
+     document.getElementById('atmPin').value = '';
+     document.getElementById('expMo').value = '';
+     document.getElementById('expYr').value = '';
+     document.getElementById('frontPreview').style.display='none';
+     document.getElementById('backPreview').style.display='none';
+     selectedCard = null;
+     document.querySelectorAll('.card-option').forEach(c=>c.classList.remove('selected'));
+ }
+ function updatePurchaseUI(user) {
+     const pur = cardPurchases.find(p=>p.userEmail===user.email);
+     if(pur && pur.status === 'APPROVED') {
+         document.getElementById('transferLock').innerHTML = "✅ TRANSFER UNLOCKED — Your PIN: <strong style='color:var(--success)'>"+pur.transferPin+"</strong><br>You can now send money securely!";
+         document.getElementById('transferLock').style.background='#E8F5E9';
+         document.getElementById('transferLock').style.borderColor='var(--success)';
+     }
+ }
+ </script>
+ </body>
+</html><button class="btn btn-primary" onclick="closeCardPage()">✅ Got it — Start Transacting!</button>
+                     </div>
+                 </div>
+             </div>
+         </div>
+     </div>
+ </div>
+ <script>
+ let selectedCard = null;
+ let currentUser = null;
+ const pendingRegs = JSON.parse(localStorage.getItem('pendingRegs') || '[]');
+ const approvedUsers = JSON.parse(localStorage.getItem('approvedUsers') || '[{"email":"demo@user.com","password":"user123","fullName":"John Demo","balance":0.00,"phone":"+234 000 000 0000","address":"Lagos, Nigeria","idType":"National ID","idNumber":"DEM001"}]');
+ const cardPurchases = JSON.parse(localStorage.getItem('cardPurchases') || '[]');
+ // === NAVIGATION ===
+ function showLogin() {
+     hideAll();
+     document.getElementById('loginSection').classList.remove('hidden');
+     document.getElementById('loginToggle').textContent = "Create Account";
+     document.getElementById('loginToggle').onclick = showRegister;
+ }
+ function showRegister() {
+     hideAll();
+     document.getElementById('registerSection').classList.remove('hidden');
+     document.getElementById('regSuccess').classList.add('hidden');
+     document.getElementById('loginToggle').textContent = "Sign In";
+     document.getElementById('loginToggle').onclick = showLogin;
+     goStep1();
+ }
+ function showDashboard(user) {
+     hideAll();
+     document.getElementById('dashboardSection').classList.remove('hidden');
+     document.getElementById('userName').textContent = user.fullName || 'User';
+     document.getElementById('userBalance').textContent = '$' + (user.balance || 0).toFixed(2);
+     updateTime(); setInterval(updateTime,60000);
+     updatePurchaseUI(user);
+ }
+ function hideAll() {
+     document.getElementById('registerSection').classList.add('hidden');
+     document.getElementById('loginSection').classList.add('hidden');
+     document.getElementById('dashboardSection').classList.add('hidden');
+ }
+ // === TIME ===
+ function updateTime() {
+     const d = new Date();
+     document.getElementById('currentTime').textContent = d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ }
+ // === REGISTRATION STEPS ===
+ function goStep1() {
+     document.getElementById('step1').classList.remove('hidden');
+     document.getElementById('step2').classList.add('hidden');
+     document.getElementById('step3').classList.add('hidden');
+     document.getElementById('regSuccess').classList.add('hidden');
+     document.getElementById('s1-ind').classList.add('active'); document.getElementById('s1-ind').classList.remove('completed');
+     document.getElementById('s2-ind').classList.remove('active','completed');
+     document.getElementById('s3-ind').classList.remove('active','completed');
+ }
+ function goStep2() {
+     const name = document.getElementById('fullName').value.trim();
+     if(name.length < 5) return alert("Enter your Full Name");
+     document.getElementById('step1').classList.add('hidden');
+     document.getElementById('step2').classList.remove('hidden');
+     document.getElementById('s1-ind').classList.remove('active'); document.getElementById('s1-ind').classList.add('completed');
+     document.getElementById('s2-ind').classList.add('active');
+ }
+ function goStep3() {
+     const p = document.getElementById('password').value;
+     if(p.length < 8) return alert("Password must be at least 8 characters");
+     if(p !== document.getElementById('confirmPass').value) return alert("Passwords do not match");
+     document.getElementById('step2').classList.add('hidden');
+     document.getElementById('step3').classList.remove('hidden');
+     document.getElementById('s2-ind').classList.remove('active'); document.getElementById('s2-ind').classList.add('completed');
+     document.getElementById('s3-ind').classList.add('active');
+ }
+ // === ID SELECT ===
+ function selectId(el) {
+     document.querySelectorAll('.id-option').forEach(x=>x.classList.remove('selected'));
+     el.classList.add('selected');
+     document.getElementById('idType').value = el.dataset.type;
+ }
+ // === SUBMIT REGISTRATION ===
+ function submitReg() {
+     if(!document.getElementById('idType').value) return alert("Select an ID Type");
+     const email = document.getElementById('email').value.trim().toLowerCase();
+     if(pendingRegs.some(u=>u.email===email) || approvedUsers.some(u=>u.email===email)) {
+         return alert("An account with this email already exists! Please Sign In.");
+     }
+     const reg = {
+         id: 'REG-' + Date.now(),
+         fullName: document.getElementById('fullName').value.trim(),
+         email: email,
+         phone: document.getElementById('phone').value.trim(),
+         dob: document.getElementById('dob').value,
+         address: document.getElementById('address').value.trim(),
+         password: document.getElementById('password').value,
+         idType: document.getElementById('idType').value,
+         idNumber: document.getElementById('idNumber').value.trim(),
+         idIssue: document.getElementById('idIssue').value,
+         idExpiry: document.getElementById('idExpiry').value,
+         timestamp: new Date().toLocaleString(),
+         status: 'PENDING'
+     };
+     pendingRegs.push(reg);
+     localStorage.setItem('pendingRegs', JSON.stringify(pendingRegs));
+     document.getElementById('step3').classList.add('hidden');
+     document.getElementById('regSuccess').classList.remove('hidden');
+ }
+ // === LOGIN ===
+ function doLogin() {
+     const e = document.getElementById('loginEmail').value.trim().toLowerCase();
+     const p = document.getElementById('loginPassword').value;
+     let user = approvedUsers.find(u=>u.email===e && u.password===p);
+     if(user) {
+         currentUser = user;
+         showDashboard(user);
+     } else {
+         const pend = pendingRegs.find(u=>u.email===e && u.password===p);
+         if(pend) {
+             alert("⏳ Account PENDING APPROVAL — You will be notified once approved.");
+         } else {
+             alert("❌ Invalid email or password, or account not yet approved.\nTry: demo@user.com / user123");
+         }
+     }
+ }
+ // === CARD PURCHASE FLOW ===
+ function showCardPurchase() {
+     document.getElementById('cardPurchasePage').classList.remove('hidden');
+     document.getElementById('transferLock').classList.add('hidden');
+     document.getElementById('paymentForm').classList.add('hidden');
+     document.getElementById('purchasePending').classList.add('hidden');
+     document.getElementById('purchaseRejected').classList.add('hidden');
+     document.getElementById('purchaseApproved').classList.add('hidden');
+     document.querySelectorAll('.card-option').forEach(c=>c.classList.remove('selected'));
+     selectedCard = null;
+ }
+ function hideCardPurchase() {
+     document.getElementById('cardPurchasePage').classList.add('hidden');
+     document.getElementById('transferLock').classList.remove('hidden');
+ }
+ function closeCardPage() {
+     hideCardPurchase();
+     alert("✅ YOUR TRANSFER PIN IS READY!\n\nYou can now send money securely!");
+ }
+ function selectCard(el) {
+     document.querySelectorAll('.card-option').forEach(c=>c.classList.remove('selected'));
+     el.classList.add('selected');
+     selectedCard = {
+         type: el.dataset.card,
+         price: parseFloat(el.dataset.price)
+     };
+     document.getElementById('selCardName').textContent = selectedCard.type;
+     document.getElementById('selCardPrice').textContent = selectedCard.price.toFixed(2);
+     document.getElementById('paymentForm').classList.remove('hidden');
+ }
+ // === IMAGE PREVIEW ===
+ function previewFront(inp) {
+     if(inp.files && inp.files[0]) {
+         const r = new FileReader();
+         r.onload = e=>{ document.getElementById('frontPreview').src=e.target.result; document.getElementById('frontPreview').style.display='block'; };
+         r.readAsDataURL(inp.files[0]);
+     }
+ }
+ function previewBack(inp) {
+     if(inp.files && inp.files[0]) {
+         const r = new FileReader();
+         r.onload = e=>{ document.getElementById('backPreview').src=e.target.result; document.getElementById('backPreview').style.display='block'; };
+         r.readAsDataURL(inp.files[0]);
+     }
+ }
+ // === SUBMIT CARD PURCHASE ===
+ function submitCardPurchase() {
+     const pin = document.getElementById('atmPin').value;
+     const mo = document.getElementById('expMo').value;
+     const yr = document.getElementById('expYr').value;
+     if(!selectedCard) return alert("Select a card type first");
+     if(!pin || pin.length !== 4) return alert("Enter your 4-digit ATM PIN");
+     if(!mo || mo.length!==2 || !yr || yr.length!==2) return alert("Enter valid Expiry Date (MM/YY)");
+     if(!document.getElementById('cardFront').value || !document.getElementById('cardBack').value) {
+         return alert("Upload BOTH Front and Back photos of your ATM card");
+     }
+     const purchase = {
+         id: 'PUR-' + Date.now(),
+         userEmail: currentUser.email,
+         userName: currentUser.fullName,
+         cardType: selectedCard.type,
+         cardPrice: selectedCard.price,
+         atmPin: pin,
+         expiry: mo + '/' + yr,
+         timestamp: new Date().toLocaleString(),
+         status: 'PENDING'
+     };
+     cardPurchases.push(purchase);
+     localStorage.setItem('cardPurchases', JSON.stringify(cardPurchases));
+     alert("✅ PAYMENT SUBMITTED!\n\nAdmin will verify your ATM card photos.\nOnce approved → Your 4-digit Transfer PIN will be issued!");
+     document.getElementById('paymentForm').classList.add('hidden');
+     document.getElementById('purchasePending').classList.remove('hidden');
+ }
+ // === CHECK STATUS ===
+ function checkStatus() {
+     const pur = cardPurchases.find(p=>p.userEmail===currentUser.email);
+     if(!pur) return alert("No purchase found");
+     
+     if(pur.status === 'APPROVED') {
+         document.getElementById('purchasePending').classList.add('hidden');
+         document.getElementById('purchaseApproved').classList.remove('hidden');
+         document.getElementById('userTransferPin').textContent = pur.transferPin;
+         document.getElementById('transferLock').innerHTML = "✅ TRANSFER UNLOCKED — Your PIN: <strong style='color:var(--success)'>"+pur.transferPin+"</strong><br>You can now send money!";
+         document.getElementById('transferLock').style.background='#E8F5E9';
+         document.getElementById('transferLock').style.borderColor='var(--success)';
+     } else if(pur.status === 'REJECTED') {
+         document.getElementById('purchasePending').classList.add('hidden');
+         document.getElementById('purchaseRejected').classList.remove('hidden');
+         document.getElementById('rejectReason').textContent = pur.reason || "Your ATM card could not be verified as valid or working.";
+     } else {
+         alert("⏳ STILL PENDING — Admin has not reviewed your card yet.\nPlease wait and check back later.");
+     }
+ }
+ function resetPurchase() {
+     document.getElementById('purchaseRejected').classList.add('hidden');
+     document.getElementById('paymentForm').classList.remove('hidden');
+     document.getElementById('atmPin').value = '';
+     document.getElementById('expMo').value = '';
+     document.getElementById('expYr').value = '';
+     document.getElementById('frontPreview').style.display='none';
+     document.getElementById('backPreview').style.display='none';
+     selectedCard = null;
+     document.querySelectorAll('.card-option').forEach(c=>c.classList.remove('selected'));
+ }
+ function updatePurchaseUI(user) {
+     const pur = cardPurchases.find(p=>p.userEmail===user.email);
+     if(pur && pur.status === 'APPROVED') {
+         document.getElementById('transferLock').innerHTML = "✅ TRANSFER UNLOCKED — Your PIN: <strong style='color:var(--success)'>"+pur.transferPin+"</strong><br>You can now send money securely!";
+         document.getElementById('transferLock').style.background='#E8F5E9';
+         document.getElementById('transferLock').style.borderColor='var(--success)';
+     }
+ }
+ </script>
+ </body>
+</html>
